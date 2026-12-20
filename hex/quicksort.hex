@@ -1,0 +1,48 @@
+; quicksort(rdi=u64 *a, rsi=n). Hoare partition, pseudo-random pivot, smaller half first.
+; r11d carries the pivot seed through every recursive call. n <= 2^32.
+0000: 48 8d 74 f7 f8             ; lea rsi, [rdi+rsi*8-8]
+0005: 41 bb 01 00 00 00          ; mov r11d, 1
+000b: 48 39 f7                   ; cmp rdi, rsi
+000e: 73 7a                      ; jae 0x8a
+0010: 45 69 db f5 77 5f 91       ; imul r11d, r11d, 0x915f77f5
+0017: 48 89 f0                   ; mov rax, rsi
+001a: 48 29 f8                   ; sub rax, rdi
+001d: 48 c1 e8 03                ; shr rax, 3
+0021: 49 0f af c3                ; imul rax, r11
+0025: 48 c1 e8 20                ; shr rax, 32
+0029: 48 8b 04 c7                ; mov rax, [rdi+rax*8]
+002d: 48 8d 4f f8                ; lea rcx, [rdi-8]
+0031: 48 8d 56 08                ; lea rdx, [rsi+8]
+0035: 48 83 c1 08                ; add rcx, 8
+0039: 48 39 01                   ; cmp [rcx], rax
+003c: 72 f7                      ; jb 0x35
+003e: 48 83 ea 08                ; sub rdx, 8
+0042: 48 39 02                   ; cmp [rdx], rax
+0045: 77 f7                      ; ja 0x3e
+0047: 48 39 d1                   ; cmp rcx, rdx
+004a: 73 0e                      ; jae 0x5a
+004c: 4c 8b 01                   ; mov r8, [rcx]
+004f: 4c 8b 0a                   ; mov r9, [rdx]
+0052: 4c 89 09                   ; mov [rcx], r9
+0055: 4c 89 02                   ; mov [rdx], r8
+0058: eb db                      ; jmp 0x35
+005a: 4c 8d 42 08                ; lea r8, [rdx+8]
+005e: 49 89 d1                   ; mov r9, rdx
+0061: 49 29 f9                   ; sub r9, rdi
+0064: 49 89 f2                   ; mov r10, rsi
+0067: 4d 29 c2                   ; sub r10, r8
+006a: 4d 39 d1                   ; cmp r9, r10
+006d: 77 0f                      ; ja 0x7e
+006f: 41 50                      ; push r8
+0071: 56                         ; push rsi
+0072: 48 89 d6                   ; mov rsi, rdx
+0075: e8 91 ff ff ff             ; call 0xb
+007a: 5e                         ; pop rsi
+007b: 5f                         ; pop rdi
+007c: eb 8d                      ; jmp 0xb
+007e: 57                         ; push rdi
+007f: 52                         ; push rdx
+0080: 4c 89 c7                   ; mov rdi, r8
+0083: e8 83 ff ff ff             ; call 0xb
+0088: eb f0                      ; jmp 0x7a
+008a: c3                         ; ret

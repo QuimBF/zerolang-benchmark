@@ -1,0 +1,29 @@
+; bfs(rdi=off, rsi=adj, rdx=dist, rcx=queue, r8d=src) -> rax = nodes reached
+; dist[] is prefilled with 0xffffffff. All arrays are u32.
+0000: 53                         ; push rbx
+0001: 42 c7 04 82 00 00 00 00    ; mov dword [rdx+r8*4], 0
+0009: 44 89 01                   ; mov [rcx], r8d
+000c: 45 31 c9                   ; xor r9d, r9d
+000f: 41 ba 01 00 00 00          ; mov r10d, 1
+0015: 46 8b 04 89                ; mov r8d, [rcx+r9*4]
+0019: 49 ff c1                   ; inc r9
+001c: 42 8b 1c 82                ; mov ebx, [rdx+r8*4]
+0020: ff c3                      ; inc ebx
+0022: 46 8b 1c 87                ; mov r11d, [rdi+r8*4]
+0026: 46 8b 44 87 04             ; mov r8d, [rdi+r8*4+4]
+002b: 4d 39 c3                   ; cmp r11, r8
+002e: 73 1c                      ; jae 0x4c
+0030: 42 8b 04 9e                ; mov eax, [rsi+r11*4]
+0034: 49 ff c3                   ; inc r11
+0037: 83 3c 82 ff                ; cmp dword [rdx+rax*4], -1
+003b: 75 0a                      ; jne 0x47
+003d: 89 1c 82                   ; mov [rdx+rax*4], ebx
+0040: 42 89 04 91                ; mov [rcx+r10*4], eax
+0044: 49 ff c2                   ; inc r10
+0047: 4d 39 c3                   ; cmp r11, r8
+004a: 72 e4                      ; jb 0x30
+004c: 4d 39 d1                   ; cmp r9, r10
+004f: 72 c4                      ; jb 0x15
+0051: 4c 89 d0                   ; mov rax, r10
+0054: 5b                         ; pop rbx
+0055: c3                         ; ret

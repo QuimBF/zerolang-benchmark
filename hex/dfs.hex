@@ -1,0 +1,23 @@
+; dfs(rdi=off, rsi=adj, rdx=pre, rcx=stack, r8=cur, r9d=src) -> eax = nodes reached
+; pre[] is prefilled with 0xffffffff, cur[] is a copy of off[]. All arrays are u32.
+0000: 42 c7 04 8a 00 00 00 00    ; mov dword [rdx+r9*4], 0
+0008: 44 89 09                   ; mov [rcx], r9d
+000b: 41 ba 01 00 00 00          ; mov r10d, 1
+0011: 41 bb 01 00 00 00          ; mov r11d, 1
+0017: 46 8b 4c 91 fc             ; mov r9d, [rcx+r10*4-4]
+001c: 43 8b 04 88                ; mov eax, [r8+r9*4]
+0020: 42 3b 44 8f 04             ; cmp eax, [rdi+r9*4+4]
+0025: 73 1d                      ; jae 0x44
+0027: 43 ff 04 88                ; inc dword [r8+r9*4]
+002b: 8b 04 86                   ; mov eax, [rsi+rax*4]
+002e: 83 3c 82 ff                ; cmp dword [rdx+rax*4], -1
+0032: 75 e3                      ; jne 0x17
+0034: 44 89 1c 82                ; mov [rdx+rax*4], r11d
+0038: 41 ff c3                   ; inc r11d
+003b: 42 89 04 91                ; mov [rcx+r10*4], eax
+003f: 49 ff c2                   ; inc r10
+0042: eb d3                      ; jmp 0x17
+0044: 49 ff ca                   ; dec r10
+0047: 75 ce                      ; jne 0x17
+0049: 44 89 d8                   ; mov eax, r11d
+004c: c3                         ; ret
